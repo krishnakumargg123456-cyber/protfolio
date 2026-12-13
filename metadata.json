@@ -1,0 +1,8 @@
+{
+  "name": "Remix Remix Dot to Complete — Interactive Creative Portfolio",
+  "description": "An interactive, tactile creative developer and designer portfolio featuring dot-to-persona kinetic typography, a winding journey timeline, interactive bookshelf, playable vinyl turntable, chapter flipbook, and pocket contact console.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

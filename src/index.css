@@ -1,0 +1,141 @@
+@import "tailwindcss";
+
+@font-face {
+  font-family: "Archivo X";
+  font-style: normal;
+  font-weight: 800 900;
+  font-stretch: 125%;
+  font-display: swap;
+  src: url("https://fonts.gstatic.com/s/archivo/v25/k3kPo8UDI-1M0wlSV9XAw6lQkqWY8Q8EsLydOxI.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Manrope";
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("https://fonts.gstatic.com/s/manrope/v23/xn7gYHE41ni1AdIRggexSg.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Instrument Serif";
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url("https://fonts.gstatic.com/s/instrumentserif/v5/jizHRFtNs2ka5fXjeivQ4LroWlx-6zAjjH7M.woff2") format("woff2");
+}
+
+@layer base {
+  :root {
+    --paper: #F4F1EA;
+    --paper-dark: #E8E3D8;
+    --vermilion: #FF3B00;
+    --vermilion-deep: #D93200;
+    --ink: #141414;
+    --ink-muted: #5C5952;
+  }
+
+  body {
+    font-family: 'Bricolage Grotesque', system-ui, -apple-system, sans-serif;
+    background-color: var(--paper);
+    color: var(--ink);
+    overflow-x: hidden;
+  }
+}
+
+.font-editorial {
+  font-family: 'Fraunces', Georgia, serif;
+}
+
+.font-mono-tech {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle tactile paper grain overlay */
+.paper-grain {
+  background-image: radial-gradient(rgba(20, 20, 20, 0.045) 1px, transparent 0);
+  background-size: 18px 18px;
+}
+
+/* Vinyl spin animation */
+@keyframes vinyl-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-vinyl {
+  animation: vinyl-spin 4.2s linear infinite;
+}
+
+.animate-vinyl-paused {
+  animation: vinyl-spin 4.2s linear infinite;
+  animation-play-state: paused;
+}
+
+/* Continuous editorial ticker */
+@keyframes zine-marquee {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.animate-marquee {
+  animation: zine-marquee 28s linear infinite;
+}
+
+/* Record Wall spin & equalizer animations */
+@keyframes rw-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes rw-eq {
+  from {
+    transform: scaleY(0.28);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  .animate-vinyl,
+  .animate-marquee {
+    animation: none;
+  }
+}
+
+/* Custom subtle scrollbar for timeline */
+.timeline-scroll::-webkit-scrollbar {
+  height: 6px;
+}
+.timeline-scroll::-webkit-scrollbar-track {
+  background: rgba(244, 241, 234, 0.16);
+  border-radius: 999px;
+}
+.timeline-scroll::-webkit-scrollbar-thumb {
+  background: rgba(244, 241, 234, 0.55);
+  border-radius: 999px;
+}
+
+/* Perspective for flipbook and bookshelf */
+.perspective-1200 {
+  perspective: 1200px;
+}
+
+.preserve-3d {
+  transform-style: preserve-3d;
+}
