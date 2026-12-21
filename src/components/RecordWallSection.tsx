@@ -12,19 +12,24 @@ import {
   VolumeX,
 } from 'lucide-react';
 import studioRoomImg from '../assets/images/design_studio_wall_room_1797147637603.jpg';
-import stylishAvatarImg from '../assets/images/krishna_stylish_avatar_1797148871576.jpg';
+import stylishAvatarImg from '../assets/images/krishna_hero_avatar.jpg';
 import { PlainAlbumArt } from './record-wall/PlainAlbumArt';
 import {
   adjustHex,
-  FEATURED_YOUTUBE_ALBUMS,
-  ILLUSTRATED_SHELF_ALBUMS,
+  buildShelfFromTracks,
   isDarkColor,
   RecordAlbum,
-  SHELF_ALBUMS,
 } from './record-wall/recordWallData';
+import { TrackItem } from '../types/portfolio';
 import { useVinylSynth } from './record-wall/useVinylSynth';
 import { Reveal } from './Reveal';
 import { SectionHeader } from './SectionHeader';
+
+interface RecordWallSectionProps {
+  tracks: TrackItem[];
+  ownerName?: string;
+  avatarUrl?: string;
+}
 
 type PullPhase = 'idle' | 'unfolding' | 'open' | 'closing';
 
@@ -62,7 +67,17 @@ function formatClock(date: Date) {
   };
 }
 
-export const RecordWallSection: React.FC = () => {
+export const RecordWallSection: React.FC<RecordWallSectionProps> = ({
+  tracks,
+  ownerName = 'Krishna Kumar',
+  avatarUrl,
+}) => {
+  const {
+    shelfAlbums: SHELF_ALBUMS,
+    illustratedAlbums: ILLUSTRATED_SHELF_ALBUMS,
+    featuredYouTubeAlbums: FEATURED_YOUTUBE_ALBUMS,
+  } = useMemo(() => buildShelfFromTracks(tracks), [tracks]);
+  const resolvedAvatar = avatarUrl?.trim() || stylishAvatarImg;
   const stageRef = useRef<HTMLDivElement | null>(null);
   const coverStripRef = useRef<HTMLDivElement | null>(null);
   const sleeveBtnRef = useRef<HTMLButtonElement | null>(null);
@@ -181,7 +196,7 @@ export const RecordWallSection: React.FC = () => {
 
     const isCompact = wallWidth < 680;
 
-    return {
+      return {
       scale,
       offsetX,
       offsetY,
@@ -193,7 +208,7 @@ export const RecordWallSection: React.FC = () => {
       visibleSpines,
       isCompact,
     };
-  }, [viewport]);
+  }, [viewport, SHELF_ALBUMS]);
 
   const sleeveTarget = useMemo(() => {
     const size = 224;
@@ -323,6 +338,7 @@ export const RecordWallSection: React.FC = () => {
       soundHintMuted,
       startAudio,
       stopAudio,
+      ILLUSTRATED_SHELF_ALBUMS,
     ]
   );
 
@@ -414,8 +430,15 @@ export const RecordWallSection: React.FC = () => {
       const nextIdx = (safeIdx + dir + list.length) % list.length;
       pullRecord(list[nextIdx]);
     },
-    [layout.visibleSpines, pullRecord, pulledAlbum]
+    [layout.visibleSpines, pullRecord, pulledAlbum, ILLUSTRATED_SHELF_ALBUMS.length]
   );
+
+  // Clamp focused index if tracks are deleted in Owner Studio
+  useEffect(() => {
+    setFocusedIdx((prev) =>
+      Math.max(0, Math.min(Math.max(0, ILLUSTRATED_SHELF_ALBUMS.length - 1), prev))
+    );
+  }, [ILLUSTRATED_SHELF_ALBUMS.length]);
 
   // Scoped keyboard support
   useEffect(() => {
@@ -522,7 +545,7 @@ export const RecordWallSection: React.FC = () => {
 
     strip.addEventListener('wheel', handleWheel, { passive: false });
     return () => strip.removeEventListener('wheel', handleWheel);
-  }, [focusedIdx, pulledAlbum]);
+  }, [focusedIdx, pulledAlbum, ILLUSTRATED_SHELF_ALBUMS.length]);
 
   const focusedCover = ILLUSTRATED_SHELF_ALBUMS[focusedIdx] || ILLUSTRATED_SHELF_ALBUMS[0];
   const rowTranslateX = layout.wallWidth / 2 - (focusedIdx * 117 + 72);
@@ -671,8 +694,8 @@ export const RecordWallSection: React.FC = () => {
                       }}
                     >
                       <img
-                        src={stylishAvatarImg}
-                        alt="Krishna Kumar"
+                        src={resolvedAvatar}
+                        alt={ownerName}
                         referrerPolicy="no-referrer"
                         className="w-full h-full object-cover object-[50%_18%]"
                       />
@@ -686,7 +709,7 @@ export const RecordWallSection: React.FC = () => {
                           lineHeight: 1.15,
                         }}
                       >
-                        Krishna Kumar
+                        {ownerName}
                       </div>
                       <button
                         type="button"
@@ -1564,7 +1587,7 @@ export const RecordWallSection: React.FC = () => {
                     First On The Turntable · Featured Queue
                   </div>
                   <h3 className="text-sm sm:text-base font-extrabold text-[#141414] leading-tight">
-                    Krishna’s Top {FEATURED_YOUTUBE_ALBUMS.length} Tracks
+                    {ownerName.split(' ')[0]}’s Top {FEATURED_YOUTUBE_ALBUMS.length} Tracks
                   </h3>
                 </div>
               </div>

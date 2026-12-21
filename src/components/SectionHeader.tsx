@@ -31,11 +31,19 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({
         className="flex flex-wrap items-center justify-between gap-2 mb-3"
       >
         <span
-          className={`font-mono-tech text-xs font-bold uppercase tracking-[0.18em] ${
+          className={`inline-flex items-center gap-2 font-mono-tech text-xs font-bold uppercase tracking-[0.18em] ${
             isVermilion ? 'text-[#F4F1EA]/90' : 'text-[#FF3B00]'
           }`}
         >
-          {index}. {kicker}
+          <span
+            aria-hidden="true"
+            className={`w-1.5 h-1.5 rounded-full ${
+              isVermilion ? 'bg-[#141414]' : 'bg-[#FF3B00] shadow-[0_0_8px_#FF3B00]'
+            }`}
+          />
+          <span>
+            {index}. {kicker}
+          </span>
         </span>
         {subtitle && (
           <span

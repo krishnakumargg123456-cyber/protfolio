@@ -729,6 +729,7 @@ export const DEFAULT_PORTFOLIO: PortfolioData = {
   ],
   contact: {
     email: 'kumark04906@gmail.com',
+    phone: '+91 96935 33817',
     location: 'India · GLA University (CSE)',
     availability: 'Open to internships, freelance websites, Flutter apps & collaborations',
     github: 'https://github.com/krishnakumargg123456-cyber',

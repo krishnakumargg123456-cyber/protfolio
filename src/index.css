@@ -41,6 +41,27 @@
     color: var(--ink);
     overflow-x: hidden;
   }
+
+  /* Custom Studio Scrollbar */
+  ::-webkit-scrollbar {
+    width: 9px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #060709;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #272933;
+    border-radius: 999px;
+    border: 2px solid #060709;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #FF3B00;
+  }
+
+  :focus-visible {
+    outline: 2px solid #FF3B00;
+    outline-offset: 3px;
+  }
 }
 
 .font-editorial {

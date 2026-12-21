@@ -6,12 +6,14 @@ import {
   Download,
   ExternalLink,
   Mail,
+  Phone,
   Plug,
   Send,
   Sparkles,
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
-import { ContactInfo } from '../types/portfolio';
+import { ContactInfo, InboxMessage } from '../types/portfolio';
+import { addInboxMessage } from '../utils/portfolioStorage';
 import { Reveal } from './Reveal';
 import { SectionHeader } from './SectionHeader';
 
@@ -20,6 +22,7 @@ const RESUME_PDF_URL = '/assets/aistudio/Krishna_Kumar_Gupta_Resume_Template_c1b
 interface PocketContactConsoleProps {
   ownerName: string;
   contact: ContactInfo;
+  onMessageSent?: (msg: InboxMessage) => void;
 }
 
 const INQUIRY_TOPICS = [
@@ -32,6 +35,7 @@ const INQUIRY_TOPICS = [
 export const PocketContactConsole: React.FC<PocketContactConsoleProps> = ({
   ownerName,
   contact,
+  onMessageSent,
 }) => {
   const [pluggedIn, setPluggedIn] = useState(false);
   const [screenMode, setScreenMode] = useState<'details' | 'message'>('details');
@@ -39,9 +43,11 @@ export const PocketContactConsole: React.FC<PocketContactConsoleProps> = ({
     'Website Creation',
   );
   const [copied, setCopied] = useState(false);
+  const [copiedPhone, setCopiedPhone] = useState(false);
   const [senderName, setSenderName] = useState('');
   const [senderMsg, setSenderMsg] = useState('');
   const [sentNotice, setSentNotice] = useState(false);
+  const [lastSentMailto, setLastSentMailto] = useState<string | null>(null);
 
   const playJackClick = (connecting: boolean) => {
     try {
@@ -95,10 +101,19 @@ export const PocketContactConsole: React.FC<PocketContactConsoleProps> = ({
     }
   };
 
-  const handleSendMessage = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!senderMsg.trim()) return;
-    setSentNotice(true);
+  const phoneDisplay = contact.phone?.trim() || '';
+  const phoneDigits = phoneDisplay.replace(/[^\d+]/g, '');
+  const telHref = phoneDigits ? `tel:${phoneDigits}` : '';
+
+  const handleCopyPhone = async () => {
+    if (!phoneDisplay) return;
+    try {
+      await navigator.clipboard.writeText(phoneDisplay);
+      setCopiedPhone(true);
+      window.setTimeout(() => setCopiedPhone(false), 2000);
+    } catch {
+      // Ignore clipboard permission errors
+    }
   };
 
   const mailtoHref = `mailto:${contact.email}?subject=${encodeURIComponent(
@@ -106,6 +121,21 @@ export const PocketContactConsole: React.FC<PocketContactConsoleProps> = ({
   )}&body=${encodeURIComponent(
     `${senderName ? `From: ${senderName}\n\n` : ''}${senderMsg}`,
   )}`;
+
+  const handleSendMessage = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!senderMsg.trim()) return;
+    const saved = addInboxMessage({
+      sender: senderName.trim() || 'Anonymous Visitor',
+      topic: selectedTopic,
+      message: senderMsg.trim(),
+    });
+    setLastSentMailto(mailtoHref);
+    onMessageSent?.(saved);
+    setSentNotice(true);
+    setSenderName('');
+    setSenderMsg('');
+  };
 
   const initials = ownerName
     .split(' ')
@@ -195,17 +225,48 @@ export const PocketContactConsole: React.FC<PocketContactConsoleProps> = ({
                     </div>
                   </div>
 
-                  {/* Direct Mail Lockup */}
-                  <div className="pt-2">
-                    <p className="text-[11px] font-mono-tech font-bold uppercase tracking-[0.18em] text-[#5C5952]">
-                      Direct Mail
-                    </p>
-                    <a
-                      href={mailtoHref}
-                      className="mt-1 inline-block break-all text-lg sm:text-2xl font-extrabold tracking-tight text-[#141414] underline decoration-[#FF3B00] decoration-2 underline-offset-4 hover:text-[#FF3B00] transition-colors"
-                    >
-                      {contact.email}
-                    </a>
+                  {/* Direct Mail & Phone Lockup */}
+                  <div className="pt-2 space-y-4">
+                    <div>
+                      <p className="text-[11px] font-mono-tech font-bold uppercase tracking-[0.18em] text-[#5C5952]">
+                        Direct Mail
+                      </p>
+                      <a
+                        href={mailtoHref}
+                        className="mt-1 inline-block break-all text-lg sm:text-2xl font-extrabold tracking-tight text-[#141414] underline decoration-[#FF3B00] decoration-2 underline-offset-4 hover:text-[#FF3B00] transition-colors"
+                      >
+                        {contact.email}
+                      </a>
+                    </div>
+
+                    {phoneDisplay && (
+                      <div>
+                        <p className="text-[11px] font-mono-tech font-bold uppercase tracking-[0.18em] text-[#5C5952]">
+                          Phone / WhatsApp
+                        </p>
+                        <div className="mt-1 flex flex-wrap items-center gap-3">
+                          <a
+                            href={telHref}
+                            className="inline-flex items-center gap-2 text-lg sm:text-xl font-extrabold tracking-tight text-[#141414] underline decoration-[#FF3B00] decoration-2 underline-offset-4 hover:text-[#FF3B00] transition-colors tabular-nums"
+                          >
+                            <Phone className="w-4 h-4 text-[#FF3B00]" />
+                            <span>{phoneDisplay}</span>
+                          </a>
+                          <button
+                            type="button"
+                            onClick={handleCopyPhone}
+                            className="inline-flex items-center gap-1 rounded-md border border-[#141414]/25 bg-[#F4F1EA] px-2.5 py-1 text-[10px] font-mono-tech font-bold uppercase tracking-wider text-[#141414] hover:border-[#FF3B00] hover:text-[#FF3B00] transition-colors cursor-pointer"
+                          >
+                            {copiedPhone ? (
+                              <Check className="w-3 h-3 text-[#16A34A]" />
+                            ) : (
+                              <Copy className="w-3 h-3" />
+                            )}
+                            <span>{copiedPhone ? 'Copied' : 'Copy'}</span>
+                          </button>
+                        </div>
+                      </div>
+                    )}
                   </div>
 
                   {/* Primary Action Pair */}
@@ -370,22 +431,48 @@ export const PocketContactConsole: React.FC<PocketContactConsoleProps> = ({
                             </p>
                           </div>
 
-                          <div className="bg-[#1C1C20] rounded-xl p-2.5 flex items-center justify-between gap-2 border border-white/10">
-                            <span className="font-mono-tech text-xs text-[#F4F1EA] truncate">
-                              {contact.email}
-                            </span>
-                            <button
-                              type="button"
-                              onClick={handleCopyEmail}
-                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-[#FF3B00] text-[#F4F1EA] text-[11px] font-semibold hover:bg-[#D93200] transition-colors cursor-pointer shrink-0"
-                            >
-                              {copied ? (
-                                <Check className="w-3 h-3" />
-                              ) : (
-                                <Copy className="w-3 h-3" />
-                              )}
-                              <span>{copied ? 'Copied' : 'Copy'}</span>
-                            </button>
+                          <div className="space-y-1.5">
+                            <div className="bg-[#1C1C20] rounded-xl p-2.5 flex items-center justify-between gap-2 border border-white/10">
+                              <span className="font-mono-tech text-xs text-[#F4F1EA] truncate">
+                                {contact.email}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={handleCopyEmail}
+                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-[#FF3B00] text-[#F4F1EA] text-[11px] font-semibold hover:bg-[#D93200] transition-colors cursor-pointer shrink-0"
+                              >
+                                {copied ? (
+                                  <Check className="w-3 h-3" />
+                                ) : (
+                                  <Copy className="w-3 h-3" />
+                                )}
+                                <span>{copied ? 'Copied' : 'Copy'}</span>
+                              </button>
+                            </div>
+
+                            {phoneDisplay && (
+                              <div className="bg-[#1C1C20] rounded-xl p-2 flex items-center justify-between gap-2 border border-white/10">
+                                <a
+                                  href={telHref}
+                                  className="inline-flex items-center gap-1.5 font-mono-tech text-xs text-[#FACC15] hover:underline truncate"
+                                >
+                                  <Phone className="w-3 h-3 shrink-0" />
+                                  <span>{phoneDisplay}</span>
+                                </a>
+                                <button
+                                  type="button"
+                                  onClick={handleCopyPhone}
+                                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white/10 text-[#F4F1EA] text-[10px] font-semibold hover:bg-[#FF3B00] transition-colors cursor-pointer shrink-0"
+                                >
+                                  {copiedPhone ? (
+                                    <Check className="w-3 h-3" />
+                                  ) : (
+                                    <Copy className="w-3 h-3" />
+                                  )}
+                                  <span>{copiedPhone ? 'Copied' : 'Copy'}</span>
+                                </button>
+                              </div>
+                            )}
                           </div>
 
                           <div className="grid grid-cols-4 gap-1.5">
@@ -442,17 +529,23 @@ export const PocketContactConsole: React.FC<PocketContactConsoleProps> = ({
                           />
                           <div className="flex items-center justify-between gap-2 pt-0.5">
                             {sentNotice ? (
-                              <a
-                                href={mailtoHref}
-                                className="inline-flex items-center gap-1 text-[11px] text-[#4ADE80] font-medium hover:underline"
-                              >
-                                <Mail className="w-3 h-3" />
-                                <span>Draft ready · Open Mail</span>
-                              </a>
+                              <div className="flex items-center gap-2 text-[11px] font-medium">
+                                <span className="inline-flex items-center gap-1 text-[#4ADE80]">
+                                  <Check className="w-3 h-3" />
+                                  <span>Sent to Inbox!</span>
+                                </span>
+                                <a
+                                  href={lastSentMailto || mailtoHref}
+                                  className="inline-flex items-center gap-0.5 text-[#FACC15] hover:underline"
+                                >
+                                  <Mail className="w-3 h-3" />
+                                  <span>Mail</span>
+                                </a>
+                              </div>
                             ) : (
                               <span className="inline-flex items-center gap-1 text-[11px] text-[#F4F1EA]/55">
                                 <Sparkles className="w-3 h-3 text-[#FACC15]" />
-                                <span>Instant brief</span>
+                                <span>Direct to inbox</span>
                               </span>
                             )}
                             <button
@@ -460,7 +553,7 @@ export const PocketContactConsole: React.FC<PocketContactConsoleProps> = ({
                               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#FF3B00] text-[#F4F1EA] text-xs font-semibold hover:bg-[#D93200] transition-colors cursor-pointer shrink-0"
                             >
                               <Send className="w-3 h-3" />
-                              <span>Prepare</span>
+                              <span>Send</span>
                             </button>
                           </div>
                         </motion.form>

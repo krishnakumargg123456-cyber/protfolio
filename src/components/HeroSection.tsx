@@ -8,6 +8,7 @@ import { MotionBackdrop } from './MotionBackdrop';
 interface HeroSectionProps {
   ownerName: string;
   tagline: string;
+  avatarUrl?: string;
   personas: PersonaItem[];
   started: boolean;
   onStart: () => void;
@@ -17,6 +18,7 @@ interface HeroSectionProps {
 export const HeroSection: React.FC<HeroSectionProps> = ({
   ownerName,
   tagline,
+  avatarUrl,
   personas,
   started,
   onStart,
@@ -90,17 +92,17 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
     >
       <MotionBackdrop variant="hero" vermilionTint={isInverted} />
 
-      <div className="relative z-10 max-w-7xl mx-auto px-5 sm:px-8 pt-6 sm:pt-10 pb-6">
+      <div className="relative z-10 max-w-7xl mx-auto px-5 sm:px-8 pt-4 sm:pt-6 pb-4">
         {/* Editorial Intro Bar (hidden until dot reveals so opening screen stays pure 1 dot) */}
         <motion.div
           initial={false}
           animate={{ opacity: started ? 1 : 0, y: started ? 0 : -10 }}
           transition={{ duration: 0.45 }}
-          className={`flex flex-wrap items-center justify-between gap-4 mb-2 ${
+          className={`flex flex-wrap items-center justify-between gap-4 mb-1 ${
             started ? 'pointer-events-auto' : 'pointer-events-none'
           }`}
         >
-          <p className="text-xs sm:text-sm font-medium text-[#F4F1EA]/90">
+          <p className="text-xs sm:text-sm font-medium text-[#F4F1EA]/85">
             {ownerName} <span aria-hidden="true" className="text-[#FF3B00]">·</span> {tagline}
           </p>
 
@@ -118,9 +120,13 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           </button>
         </motion.div>
 
-        {/* Single Dot -> Kinetic Typography + Mascot Stage */}
+        {/* Single Dot -> Kinetic Reveal + Studio Avatar Orbital Stage */}
         <DotMatrixWord
           persona={activePersona}
+          ownerName={ownerName}
+          avatarUrl={avatarUrl}
+          activeIndex={activeIndex}
+          totalPersonas={personas.length}
           replayNonce={replayNonce}
           started={started}
           onTriggerStart={onStart}
@@ -138,7 +144,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           <svg
             viewBox="0 0 1440 124"
             preserveAspectRatio="none"
-            className="w-full h-16 sm:h-24 md:h-28 block"
+            className="w-full h-12 sm:h-16 md:h-20 block"
           >
             <path
               d="M0,78 L38,54 L88,72 L140,36 L198,64 L256,30 L318,62 L380,22 L444,58 L512,32 L578,66 L642,18 L710,56 L776,32 L842,68 L908,24 L972,58 L1038,16 L1106,56 L1172,28 L1238,62 L1304,34 L1372,64 L1440,32 L1440,124 L0,124 Z"

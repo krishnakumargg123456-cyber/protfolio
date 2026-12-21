@@ -75,7 +75,10 @@ const ProjectVisualMedia: React.FC<{
   containInFrame = false,
 }) => {
   const [failed, setFailed] = useState(false);
-  const src = PROJECT_IMAGES[project.id];
+  const src = project.imageUrl?.trim() || PROJECT_IMAGES[project.id];
+  useEffect(() => {
+    setFailed(false);
+  }, [src]);
   const isCenterCrop =
     project.id === 'p1' ||
     project.id === 'p2' ||

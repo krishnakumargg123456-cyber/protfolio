@@ -1,3 +1,6 @@
+import { TrackItem } from '../../types/portfolio';
+import { extractYouTubeId } from '../../utils/portfolioStorage';
+
 export type AlbumGrade = 'VG+' | 'NM' | 'VG' | 'M';
 export type PlainMotif = 'rings' | 'stripes' | 'sun' | 'dots' | 'wave';
 
@@ -281,3 +284,66 @@ export const ILLUSTRATED_SHELF_ALBUMS: RecordAlbum[] = SHELF_ALBUMS.filter((a) =
 export const FEATURED_YOUTUBE_ALBUMS: RecordAlbum[] = ILLUSTRATED_SHELF_ALBUMS.filter(
   (a) => Boolean(a.youtubeId)
 );
+
+export function buildShelfFromTracks(tracks: TrackItem[]): {
+  shelfAlbums: RecordAlbum[];
+  illustratedAlbums: RecordAlbum[];
+  featuredYouTubeAlbums: RecordAlbum[];
+} {
+  const studioIllustrated = ILLUSTRATED_ALBUMS_BASE.filter(
+    (item) => !('youtubeId' in item && Boolean(item.youtubeId))
+  );
+
+  const dynamicFeatured = tracks.map((track) => {
+    const youtubeId = extractYouTubeId(track.note || '');
+    return {
+      id: track.id,
+      title: track.title,
+      artist: track.artist,
+      year: track.year ?? 2024,
+      spineColor: track.accentColor || '#FF3B00',
+      grade: 'M' as AlbumGrade,
+      price: 34,
+      firstTrack: track.album || 'Studio Featured Track',
+      coverUrl: youtubeId ? `https://i.ytimg.com/vi/${youtubeId}/hqdefault.jpg` : undefined,
+      youtubeId,
+      youtubeUrl: youtubeId ? track.note : undefined,
+      motif: 'rings' as PlainMotif,
+      illustrated: true,
+    };
+  });
+
+  const result: Omit<RecordAlbum, 'shelfIndex' | 'spineHeight' | 'spineTilt' | 'lightText'>[] = [];
+  let plainCursor = 0;
+
+  dynamicFeatured.forEach((song) => {
+    result.push(song);
+  });
+
+  studioIllustrated.forEach((ill, idx) => {
+    result.push({ ...ill, illustrated: true });
+    const count = idx === 0 ? 11 : 10;
+    for (let j = 0; j < count && plainCursor < PLAIN_ALBUMS_BUILT.length; j++) {
+      result.push(PLAIN_ALBUMS_BUILT[plainCursor++]);
+    }
+  });
+
+  while (plainCursor < PLAIN_ALBUMS_BUILT.length) {
+    result.push(PLAIN_ALBUMS_BUILT[plainCursor++]);
+  }
+
+  const shelfAlbums: RecordAlbum[] = result.map((item, shelfIndex) => ({
+    ...item,
+    shelfIndex,
+    spineHeight: deterministicHeight(shelfIndex),
+    spineTilt: deterministicTilt(shelfIndex),
+    lightText: isDarkColor(item.spineColor),
+  }));
+
+  const illustratedAlbums = shelfAlbums.filter((a) => a.illustrated);
+  const featuredYouTubeAlbums = dynamicFeatured
+    .map((f) => shelfAlbums.find((s) => s.id === f.id))
+    .filter((a): a is RecordAlbum => Boolean(a));
+
+  return { shelfAlbums, illustratedAlbums, featuredYouTubeAlbums };
+}

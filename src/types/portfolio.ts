@@ -42,6 +42,7 @@ export interface ProjectItem {
   decisions?: string[];
   accentBg?: string;
   previewDomain?: string;
+  imageUrl?: string;
 }
 
 export interface BookItem {
@@ -66,6 +67,7 @@ export interface TrackItem {
   accentColor: string;
   chords: number[][];
   note: string;
+  year?: number;
 }
 
 export interface ChapterItem {
@@ -81,6 +83,7 @@ export interface ChapterItem {
 
 export interface ContactInfo {
   email: string;
+  phone?: string;
   location: string;
   availability: string;
   github: string;
@@ -124,9 +127,19 @@ export interface AndroidAppProfile {
   liveWebUrl?: string;
 }
 
+export interface InboxMessage {
+  id: string;
+  sender: string;
+  topic: string;
+  message: string;
+  createdAt: string;
+  read: boolean;
+}
+
 export interface PortfolioData {
   ownerName: string;
   tagline: string;
+  avatarUrl?: string;
   about: AboutProfile;
   androidApp: AndroidAppProfile;
   personas: PersonaItem[];
