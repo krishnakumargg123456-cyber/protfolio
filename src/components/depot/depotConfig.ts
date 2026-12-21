@@ -73,7 +73,7 @@ export const CONTAINERS: ContainerSpec[] = [
       eyebrow: '03 / THE WORK',
       titleLead: 'Selected ',
       titleAccent: 'work.',
-      chips: ['KAMPUS App', 'KALAKRITI', 'MediSlot', 'RakshaNet AI'],
+      chips: ['KAMPUS App', 'ÉLÉGANCE', 'KALAKRITI', 'MediSlot', 'RakshaNet AI'],
     },
   },
   {

@@ -114,32 +114,6 @@ export const ILLUSTRATED_ALBUMS_BASE = [
     youtubeUrl: 'https://youtu.be/CEbB9kdu8ng?si=4OyAUrporkWvREGB',
   },
   {
-    id: 'yt-babuan',
-    title: 'Babuan',
-    artist: 'Pawan Singh · Shilpi Raj',
-    year: 2024,
-    spineColor: '#c5141d',
-    grade: 'NM' as AlbumGrade,
-    price: 30,
-    firstTrack: 'Bhojpuri Babuan Song',
-    coverUrl: 'https://i.ytimg.com/vi/f30NGPhz36Q/hqdefault.jpg',
-    youtubeId: 'f30NGPhz36Q',
-    youtubeUrl: 'https://youtu.be/f30NGPhz36Q?si=Nee7Oay_HmEdW_j-',
-  },
-  {
-    id: 'yt-lollypop-lagelu',
-    title: 'Lollypop Lagelu',
-    artist: 'Pawan Singh',
-    year: 2015,
-    spineColor: '#f2d312',
-    grade: 'VG+' as AlbumGrade,
-    price: 29,
-    firstTrack: 'Superhit Classic · Wave Music',
-    coverUrl: 'https://i.ytimg.com/vi/Gr8G_ldltDE/hqdefault.jpg',
-    youtubeId: 'Gr8G_ldltDE',
-    youtubeUrl: 'https://youtu.be/Gr8G_ldltDE?si=KD-PK_q2HGAusK0R',
-  },
-  {
     id: 'yt-afreen-afreen',
     title: 'Afreen Afreen',
     artist: 'Rahat Fateh Ali Khan & Momina Mustehsan',
@@ -266,13 +240,17 @@ const PLAIN_ALBUMS_BUILT = PLAIN_ALBUMS_RAW.map(([title, artist, spineColor, fir
   illustrated: false,
 }));
 
-// Order: User's 9 YouTube songs FIRST at indices 0..8, followed by remaining illustrated + plain albums (44 total spines)
+// Order: User's 7 YouTube songs FIRST, followed by remaining illustrated + plain albums (42 total spines)
 export const SHELF_ALBUMS: RecordAlbum[] = (() => {
   const result: Omit<RecordAlbum, 'shelfIndex' | 'spineHeight' | 'spineTilt' | 'lightText'>[] = [];
   let plainCursor = 0;
 
-  const featuredYouTube = ILLUSTRATED_ALBUMS_BASE.slice(0, 9);
-  const studioIllustrated = ILLUSTRATED_ALBUMS_BASE.slice(9);
+  const featuredYouTube = ILLUSTRATED_ALBUMS_BASE.filter(
+    (item) => 'youtubeId' in item && Boolean(item.youtubeId)
+  );
+  const studioIllustrated = ILLUSTRATED_ALBUMS_BASE.filter(
+    (item) => !('youtubeId' in item && Boolean(item.youtubeId))
+  );
 
   featuredYouTube.forEach((song) => {
     result.push({ ...song, illustrated: true });

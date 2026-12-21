@@ -6,7 +6,6 @@ import { BookshelfSection } from './components/BookshelfSection';
 import { CapabilitiesSection } from './components/CapabilitiesSection';
 import { ContainerDepotSection } from './components/ContainerDepotSection';
 import { DotFollower } from './components/DotFollower';
-import { FlipbookSection } from './components/FlipbookSection';
 import { HeroSection } from './components/HeroSection';
 import { KineticMarquee } from './components/KineticMarquee';
 import { MotionBackdrop } from './components/MotionBackdrop';
@@ -79,10 +78,6 @@ export default function App() {
 
               <TornEdge from="vermilion" to="paper" />
 
-              <FlipbookSection
-                chapters={portfolio.chapters}
-                ownerName={portfolio.ownerName}
-              />
               <PocketContactConsole
                 ownerName={portfolio.ownerName}
                 contact={portfolio.contact}

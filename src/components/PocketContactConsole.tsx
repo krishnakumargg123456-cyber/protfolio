@@ -122,7 +122,7 @@ export const PocketContactConsole: React.FC<PocketContactConsoleProps> = ({
       <div className="max-w-6xl mx-auto">
         <Reveal>
           <SectionHeader
-            index="09"
+            index="08"
             kicker="Back Cover"
             title="Let’s Create Something"
             accentWord="Meaningful"

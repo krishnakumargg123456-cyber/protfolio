@@ -170,11 +170,12 @@ export const RecordWallSection: React.FC = () => {
     const wallTop = 34;
     const wallHeight = 492;
 
-    // 44 spines aligned to real walnut credenza top (x 466..1121, feet at y = 626)
+    // Spines aligned symmetrically to real walnut credenza top (x 466..1121, feet at y = 626)
+    const shelfStartX = Math.round(466 + (655 - SHELF_ALBUMS.length * 14.9) / 2);
     const ledgeVisLeft = Math.max(464, visLeft + 6);
     const ledgeVisRight = Math.min(1126, visRight - 6);
     const visibleSpines = SHELF_ALBUMS.filter((album) => {
-      const x = 466 + album.shelfIndex * 14.9;
+      const x = shelfStartX + album.shelfIndex * 14.9;
       return x >= ledgeVisLeft - 2 && x + 14.1 <= ledgeVisRight + 2;
     });
 
@@ -188,6 +189,7 @@ export const RecordWallSection: React.FC = () => {
       wallTop,
       wallWidth,
       wallHeight,
+      shelfStartX,
       visibleSpines,
       isCompact,
     };
@@ -266,7 +268,7 @@ export const RecordWallSection: React.FC = () => {
       requestAnimationFrame(() => {
         const btn = sleeveBtnRef.current;
         const spineH = Math.round((album.spineHeight - 101) * 0.85 + 80);
-        const originLeft = 466 + album.shelfIndex * 14.9;
+        const originLeft = layout.shelfStartX + album.shelfIndex * 14.9;
         const originTop = 626 - spineH;
         const dx0 = originLeft - sleeveTarget.left;
         const dy0 = originTop - sleeveTarget.top;
@@ -314,6 +316,7 @@ export const RecordWallSection: React.FC = () => {
     [
       addTimer,
       clearTimers,
+      layout.shelfStartX,
       sleeveTarget.left,
       sleeveTarget.top,
       sleeveTarget.size,
@@ -345,7 +348,7 @@ export const RecordWallSection: React.FC = () => {
     addTimer(220, () => {
       const btn = sleeveBtnRef.current;
       const spineH = Math.round((album.spineHeight - 101) * 0.85 + 80);
-      const originLeft = 466 + album.shelfIndex * 14.9;
+      const originLeft = layout.shelfStartX + album.shelfIndex * 14.9;
       const originTop = 626 - spineH;
       const dx0 = originLeft - sleeveTarget.left;
       const dy0 = originTop - sleeveTarget.top;
@@ -389,6 +392,7 @@ export const RecordWallSection: React.FC = () => {
     clearTimers,
     pulledAlbum,
     pullPhase,
+    layout.shelfStartX,
     sleeveTarget.left,
     sleeveTarget.top,
     sleeveTarget.size,
@@ -544,7 +548,7 @@ export const RecordWallSection: React.FC = () => {
             kicker="Studio Listening Room"
             title="Records on the"
             accentWord="Studio Wall"
-            subtitle="Browse the wall or pull any of the 44 spines from the shelf"
+            subtitle={`Browse the wall or pull any of the ${SHELF_ALBUMS.length} spines from the shelf`}
             theme="paper"
           />
         </Reveal>
@@ -712,7 +716,7 @@ export const RecordWallSection: React.FC = () => {
                             className="font-bold"
                             style={{ fontSize: '12px', color: inkColor }}
                           >
-                            44 Pressings
+                            {SHELF_ALBUMS.length} Pressings
                           </div>
                           <div
                             className="font-mono-tech"
@@ -1053,38 +1057,24 @@ export const RecordWallSection: React.FC = () => {
                   </div>
                 )}
 
-                {/* Studio YouTube Monitor (mounts synchronously on Play for instant playback when pulledAlbum has youtubeId) */}
+                {/* Audio-only hidden YouTube stream (plays music without showing the video) */}
                 {pulledAlbum?.youtubeId && isPlaying && (
                   <div
-                    className="absolute z-[16] overflow-hidden"
-                    style={{
-                      right: '28px',
-                      bottom: layout.isCompact ? '74px' : '128px',
-                      width: layout.isCompact ? '186px' : '240px',
-                      height: layout.isCompact ? '105px' : '135px',
-                      border: `2px solid ${inkColor}`,
-                      borderRadius: '10px',
-                      boxShadow: `5px 5px 0px ${inkColor}`,
-                      backgroundColor: '#0A0B0E',
-                      opacity: detailsVisible ? 1 : 0,
-                      transform: detailsVisible ? 'translateY(0)' : 'translateY(10px)',
-                      pointerEvents: detailsVisible ? 'auto' : 'none',
-                      transition: prefersReduced()
-                        ? 'none'
-                        : `opacity 0.38s ${mainEase}, transform 0.42s ${mainEase}`,
-                    }}
+                    aria-hidden="true"
+                    className="pointer-events-none absolute w-[1px] h-[1px] overflow-hidden opacity-0"
+                    style={{ right: 0, bottom: 0 }}
                   >
                     <iframe
                       ref={ytIframeRef}
                       key={pulledAlbum.youtubeId}
-                      src={`https://www.youtube.com/embed/${pulledAlbum.youtubeId}?autoplay=1&enablejsapi=1&playsinline=1&rel=0${
+                      src={`https://www.youtube.com/embed/${pulledAlbum.youtubeId}?autoplay=1&enablejsapi=1&controls=0&rel=0${
                         soundHintMuted ? '&mute=1' : ''
                       }`}
-                      title={`${pulledAlbum.title} — ${pulledAlbum.artist}`}
-                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                      title={`${pulledAlbum.title} — ${pulledAlbum.artist} (Audio)`}
+                      allow="autoplay; encrypted-media"
                       referrerPolicy="strict-origin-when-cross-origin"
-                      allowFullScreen
-                      className="w-full h-full border-0"
+                      tabIndex={-1}
+                      className="w-[1px] h-[1px] border-0"
                     />
                   </div>
                 )}
@@ -1423,11 +1413,11 @@ export const RecordWallSection: React.FC = () => {
                 }}
               />
 
-              {/* Shelf of 44 spines resting directly on the real walnut credenza (feet at y = 626, x = 466..1121) */}
+              {/* Shelf of spines resting directly on the real walnut credenza (feet at y = 626) */}
               <div className="absolute inset-0 z-[10] pointer-events-none">
                 {layout.visibleSpines.map((album) => {
                   const spineH = Math.round((album.spineHeight - 101) * 0.85 + 80);
-                  const x = 466 + album.shelfIndex * 14.9;
+                  const x = layout.shelfStartX + album.shelfIndex * 14.9;
                   const top = 626 - spineH;
                   const isPulled = pulledAlbum?.id === album.id;
                   const isHovered = hoveredShelfIdx === album.shelfIndex;
@@ -1579,7 +1569,7 @@ export const RecordWallSection: React.FC = () => {
                 </div>
               </div>
               <span className="font-mono-tech text-[11px] text-[#5C5952]">
-                Click any song to spin on the Studio Wall or open on YouTube
+                Click any song to play audio only on the turntable
               </span>
             </div>
 

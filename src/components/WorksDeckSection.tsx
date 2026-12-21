@@ -33,6 +33,7 @@ const PROJECT_IMAGES: Record<string, string> = {
   p6: imgCollegeFinder,
   p7: imgChatbot,
   p8: imgShortify,
+  p9: '/assets/aistudio/image_74f2e4bb.png',
 };
 
 const ProjectFallbackArtwork: React.FC<{ title: string; accent: string; index: number }> = ({
@@ -80,7 +81,8 @@ const ProjectVisualMedia: React.FC<{
     project.id === 'p2' ||
     project.id === 'p3' ||
     project.id === 'p4' ||
-    project.id === 'p8';
+    project.id === 'p8' ||
+    project.id === 'p9';
 
   return (
     <div
@@ -215,20 +217,20 @@ export const WorksDeckSection: React.FC<WorksDeckSectionProps> = ({ projects }) 
     }
     if (Math.abs(offset) === 1) {
       return {
-        transform: `translate3d(${offset * 235}px, 28px, 0px) rotate(${offset * 6.5}deg) scale(0.86)`,
+        transform: `translate3d(${offset * 230}px, 18px, 0px) rotate(${offset * 6}deg) scale(0.86)`,
         zIndex: 25,
         opacity: 0.92,
       };
     }
     if (Math.abs(offset) === 2) {
       return {
-        transform: `translate3d(${offset * 210}px, 62px, 0px) rotate(${offset * 8.5}deg) scale(0.72)`,
+        transform: `translate3d(${offset * 205}px, 42px, 0px) rotate(${offset * 8}deg) scale(0.72)`,
         zIndex: 10,
         opacity: 0.52,
       };
     }
     return {
-      transform: `translate3d(${offset * 185}px, 90px, 0px) scale(0.6)`,
+      transform: `translate3d(${offset * 185}px, 64px, 0px) scale(0.6)`,
       zIndex: 1,
       opacity: 0,
     };
@@ -336,9 +338,9 @@ export const WorksDeckSection: React.FC<WorksDeckSectionProps> = ({ projects }) 
         {viewMode === 'deck' ? (
           <>
             {/* 3D Fanned Card-Deck Carousel */}
-            <Reveal delay={0.1}>
+            <Reveal delay={0.1} className="relative z-10">
               <div
-                className="relative h-[445px] sm:h-[505px] flex items-center justify-center perspective-1200"
+                className="relative h-[520px] sm:h-[575px] md:h-[620px] flex items-center justify-center perspective-1200"
                 onMouseEnter={() => setIsPaused(true)}
                 onMouseLeave={() => setIsPaused(false)}
               >
@@ -355,7 +357,7 @@ export const WorksDeckSection: React.FC<WorksDeckSectionProps> = ({ projects }) 
                         if (isCenter) setSelectedProject(project);
                         else setActiveIdx(idx);
                       }}
-                      className={`absolute w-[312px] sm:w-[475px] md:w-[545px] transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] cursor-pointer select-none ${
+                      className={`absolute w-[312px] sm:w-[465px] md:w-[520px] transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] cursor-pointer select-none ${
                         isCenter ? 'hover:-translate-y-1.5 group/card' : ''
                       }`}
                     >
@@ -367,7 +369,7 @@ export const WorksDeckSection: React.FC<WorksDeckSectionProps> = ({ projects }) 
                         }`}
                       >
                         {/* Studio Window Top Bar */}
-                        <div className="flex items-center justify-between px-4 py-2.5 bg-[#E8E3D8] border-b border-[#141414]/15">
+                        <div className="flex items-center justify-between px-4 py-2 bg-[#E8E3D8] border-b border-[#141414]/15">
                           <div className="flex items-center gap-1.5">
                             <span className="w-2.5 h-2.5 rounded-full bg-[#FF3B00]" />
                             <span className="w-2.5 h-2.5 rounded-full bg-[#141414]/25" />
@@ -384,13 +386,13 @@ export const WorksDeckSection: React.FC<WorksDeckSectionProps> = ({ projects }) 
 
                         <ProjectVisualMedia project={project} index={idx} showHint={isCenter} />
 
-                        <div className="p-5 sm:p-6 bg-[#FCFBF8]">
+                        <div className="p-4 sm:p-5 bg-[#FCFBF8]">
                           <div className="flex items-start justify-between gap-4">
-                            <div>
-                              <p className="font-mono-tech text-[11px] text-[#FF3B00] font-semibold">
+                            <div className="min-w-0">
+                              <p className="font-mono-tech text-[11px] text-[#FF3B00] font-semibold truncate">
                                 {String(idx + 1).padStart(2, '0')} · {project.role}
                               </p>
-                              <h3 className="text-xl sm:text-2xl font-extrabold tracking-tight text-[#141414] mt-0.5 text-balance">
+                              <h3 className="text-lg sm:text-2xl font-extrabold tracking-tight text-[#141414] mt-0.5 text-balance line-clamp-2">
                                 {project.title}
                               </h3>
                             </div>
@@ -399,15 +401,15 @@ export const WorksDeckSection: React.FC<WorksDeckSectionProps> = ({ projects }) 
                             </span>
                           </div>
 
-                          <p className="text-xs sm:text-sm text-[#5C5952] leading-relaxed mt-2.5 line-clamp-2">
+                          <p className="text-xs sm:text-sm text-[#5C5952] leading-relaxed mt-2 line-clamp-2">
                             {project.summary}
                           </p>
 
-                          <div className="mt-4 pt-3 border-t border-[#141414]/12 flex flex-wrap items-center justify-between gap-2 text-xs">
-                            <span className="font-semibold text-[#141414]">
+                          <div className="mt-3 pt-3 border-t border-[#141414]/12 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs">
+                            <span className="font-semibold text-[#141414] truncate max-w-full">
                               {project.impact}
                             </span>
-                            <span className="font-mono-tech text-[11px] text-[#5C5952]">
+                            <span className="font-mono-tech text-[11px] text-[#5C5952] shrink-0">
                               {project.stack.slice(0, 3).join(' · ')}
                             </span>
                           </div>
@@ -420,7 +422,7 @@ export const WorksDeckSection: React.FC<WorksDeckSectionProps> = ({ projects }) 
             </Reveal>
 
             {/* Deck Controls */}
-            <div className="mt-6 flex flex-col sm:flex-row items-center justify-between gap-4 max-w-2xl mx-auto">
+            <div className="relative z-30 mt-6 flex flex-col md:flex-row items-center justify-between gap-4 max-w-4xl mx-auto px-1">
               <div className="flex items-center gap-2">
                 <button
                   type="button"
@@ -448,7 +450,7 @@ export const WorksDeckSection: React.FC<WorksDeckSectionProps> = ({ projects }) 
                 </button>
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center justify-center gap-2 shrink-0">
                 {visibleProjects.map((p, idx) => (
                   <button
                     key={p.id}
@@ -465,7 +467,7 @@ export const WorksDeckSection: React.FC<WorksDeckSectionProps> = ({ projects }) 
               </div>
 
               {activeProject && (
-                <div className="flex flex-wrap items-center justify-center gap-2">
+                <div className="flex flex-wrap items-center justify-center gap-2 shrink-0">
                   {activeProject.link.startsWith('http') && (
                     <a
                       href={activeProject.link}
@@ -603,7 +605,8 @@ export const WorksDeckSection: React.FC<WorksDeckSectionProps> = ({ projects }) 
                     selectedProject.id === 'p1' ||
                     selectedProject.id === 'p2' ||
                     selectedProject.id === 'p3' ||
-                    selectedProject.id === 'p4'
+                    selectedProject.id === 'p4' ||
+                    selectedProject.id === 'p9'
                   }
                 />
                 <button
